@@ -30,11 +30,15 @@ namespace QPay.BAL.Repository.Invoice
     {
         private readonly DbRepository _dbRepository;
         private readonly IConfiguration _config;
+        private readonly string[] _companyCode;
+        private readonly IPayRegisterRepository _payRegisterRepository;
 
-        public GSTInvoiceRepository(DbRepository dbRepository, IConfiguration config)
+        public GSTInvoiceRepository(DbRepository dbRepository, IConfiguration config, IPayRegisterRepository payRegisterRepository)
         {
             this._dbRepository = dbRepository;
             this._config = config;
+            this._companyCode = _config.GetSection("OtherIncome:companyCode").Get<string[]>() ?? Array.Empty<string>();
+            this._payRegisterRepository = payRegisterRepository;
         }
 
         public async Task<List<GstInvoiceGrid>> GetGSTInvoice(int userId)
@@ -965,17 +969,38 @@ namespace QPay.BAL.Repository.Invoice
         {
             FileResponse fileResponse = new FileResponse();
             DataTable payregister_dt = new DataTable();
+            var comayName = CompanyNameByCode(companyCode);
+            var comapny = JsonConvert.DeserializeObject<List<ClientModel>>(comayName).FirstOrDefault();
 
             if (Data_From == "OI")
             {
+                
 
-
+                string storeProcedure = "";
                 var parameters = new DynamicParameters();
-                parameters.Add("@Company_ID", companyCode);
-                parameters.Add("@Pay_Frequency_Detail_Id", pay_period_Id);
-                parameters.Add("@PayCode", "");
-                parameters.Add("@Inputno","0");
-                string storeProcedure = "sp_OtherIncome_Report_Pivot_ExportToExcel_PSD";
+                bool isExists = _companyCode[0].Split(',').Contains(
+                        comapny.Company_Code?.Trim(),
+                StringComparer.OrdinalIgnoreCase
+);
+                if (isExists)
+                {
+                    parameters.Add("@Company_ID", companyCode);
+                    parameters.Add("@Pay_Frequency_Detail_Id", pay_period_Id);
+                    parameters.Add("@PO_NUMBER", "");
+                    parameters.Add("@INPUTNUMBER", "0");
+
+                    storeProcedure = "sp_OtherIncome_Report_PONUMBER_ExportToExcel";
+                }
+                else
+                {
+                    parameters.Add("@Company_ID", companyCode);
+                    parameters.Add("@Pay_Frequency_Detail_Id", pay_period_Id);
+                    parameters.Add("@PayCode", "");
+                    parameters.Add("@Inputno", "0");
+
+                    storeProcedure = "sp_OtherIncome_Report_Pivot_ExportToExcel_PSD";
+                }
+
 
 
 
@@ -1112,8 +1137,8 @@ namespace QPay.BAL.Repository.Invoice
                                 //ws.SheetView.FreezeColumns(6);
 
 
-                                var comayName = CompanyNameByCode(companyCode);
-                                var comapny = JsonConvert.DeserializeObject<List<ClientModel>>(comayName).FirstOrDefault();
+                                
+                                
 
                                 ws.Range("A1:Z1").Merge();
                                 ws.Range("A2:Z2").Merge();
@@ -1328,8 +1353,8 @@ namespace QPay.BAL.Repository.Invoice
 
 
 
-                                var comayName = CompanyNameByCode(companyCode);
-                                var comapny = JsonConvert.DeserializeObject<List<ClientModel>>(comayName).FirstOrDefault();
+                                //var comayName = CompanyNameByCode(companyCode);
+                                //var comapny = JsonConvert.DeserializeObject<List<ClientModel>>(comayName).FirstOrDefault();
 
                                 DataTable payregistersummary_dt = new DataTable();
                                 if (payregister_dt.Columns.Count > 1)
@@ -1612,8 +1637,8 @@ namespace QPay.BAL.Repository.Invoice
 
 
 
-                                    var comayName = CompanyNameByCode(companyCode);
-                                    var comapny = JsonConvert.DeserializeObject<List<ClientModel>>(comayName).FirstOrDefault();
+                                   // var comayName = CompanyNameByCode(companyCode);
+                                    //var comapny = JsonConvert.DeserializeObject<List<ClientModel>>(comayName).FirstOrDefault();
 
                                     DataTable payregistersummary_dt = new DataTable();
                                     if (payregister_dt.Columns.Count > 1)

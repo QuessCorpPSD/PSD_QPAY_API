@@ -129,7 +129,7 @@ namespace QPay.BAL.Repository.Invoice
                 ["@CreatedBy"] = createdBy,
                 ["@InvoiceType"] = invoiceType
             };
-            return _dbRepository.ExecuteStoredProcedureToDataSetAsync("Sp_CreateUpdateInvoiceCultureAndStructureForMultipleMapName", parameters);
+            return _dbRepository.ExecuteStoredProcedureToDataSetAsync("Sp_CreateUpdateInvoiceCultureAndStructureForMultipleMapName_NewUI", parameters);
         }
 
         public async Task<string> PostInvoiceCulture(string xmlString, string userId)

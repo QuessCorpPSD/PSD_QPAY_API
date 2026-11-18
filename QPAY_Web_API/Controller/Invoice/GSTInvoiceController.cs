@@ -46,6 +46,7 @@ namespace QPay.API.Controller.Invoice
             this._client = client;
             this._icommon = icommon;
             _httpClient = httpClientFactory.CreateClient();
+
         }
 
         [HttpGet, Route("GetGSTInvoice/{userId}")]

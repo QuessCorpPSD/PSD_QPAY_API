@@ -590,7 +590,7 @@ namespace QPAY_Web_API.Controller
                     
                 if (user is { User_Id: > 0 })
                     {
-                    if (user?.Is_MFA_Enabled == true)
+                    if (user?.Is_MFA_Enabled == true && user ?.Mail_Id!="")
                     {
                         user.Otp_required = true;
                         var statusToken = await TryGenerateApiKeyWithCredentialsAsync();
@@ -623,15 +623,16 @@ namespace QPAY_Web_API.Controller
                     new Claim(ClaimTypes.Email, user.Mail_Id ?? string.Empty),
                     new Claim(ClaimTypes.NameIdentifier, user.User_Id.ToString()??string.Empty)
                     });
-
+                   
                         user.token = _jwtTokenService.GenerateAccessToken(identity);
                         user.refreshtoken = _jwtTokenService.GenerateRefreshToken();
 
                         int userId = user.User_Id ?? 0;
+                    user.Is_MFA_Enabled = false;
 
-                 
 
-                     var refreshToken = new RefreshToken
+
+                    var refreshToken = new RefreshToken
                         {
                             Token = user.refreshtoken,
                             UserId = userId,
