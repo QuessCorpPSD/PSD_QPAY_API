@@ -124,6 +124,7 @@ namespace QPay.API
             services.AddScoped<IESIRepository, ESIRepository>();
             services.AddScoped<IFormulaRepository, FormulaRepository>();
             services.AddScoped<IGstRepository, GstRepository>();
+            services.AddScoped<IHsnSacRepository, HsnSacRepository>();
             services.AddScoped<IInvoiceLegalEntityRepository, InvoiceLegalEntityRepository>();
             services.AddScoped<ILWFRepository, LWFRepository>();
             services.AddScoped<IMaterialCodeRepository, MaterialCodeRepository>();
