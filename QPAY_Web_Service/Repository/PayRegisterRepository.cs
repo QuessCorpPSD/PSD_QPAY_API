@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using QPay.API.Models;
 using QPay.BAL.IRepository;
 using QPay.DAL.Repository;
+using QPay.UI.Customer;
 using QPay.UI.Models;
 using System;
 using System.Collections.Generic;
@@ -296,7 +297,10 @@ namespace QPay.BAL.Repository
             DataTable payregister_dt = new DataTable();
             var parameters = new DynamicParameters();
             string storeProcedure = "";
-            if (Company_Code != "" && _companyCode.Contains(Company_Code))
+            bool isExists = _companyCode[0].Split(',').Contains(
+                      Company_Code?.Trim(),
+              StringComparer.OrdinalIgnoreCase);
+            if (isExists)
             {
                 parameters.Add("@Company_ID", companyCode);
                 parameters.Add("@Pay_Frequency_Detail_Id", pay_period_Id);
